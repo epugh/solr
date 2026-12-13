@@ -586,10 +586,6 @@ public class RunExampleTool extends ToolBase {
       String solrHomeArg,
       String exampleType)
       throws Exception {
-    if ("secure".equals(exampleType) && CLIUtils.isWindows()) {
-      throw new IllegalArgumentException(
-          "The secure example requires Unix or macOS; Windows is not supported.");
-    }
     serverDir = Path.of(serverDirArg);
     if (!Files.isDirectory(serverDir))
       throw new IllegalArgumentException(
