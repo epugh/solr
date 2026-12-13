@@ -885,7 +885,9 @@ public class RunExampleTool extends ToolBase {
           "index:" + password,
           "--solr-url",
           "https://localhost:" + port,
-          exampleDir.resolve("exampledocs/*.xml").toAbsolutePath().toString());
+          "--filetypes",
+          "xml",
+          exampleDir.resolve("exampledocs").toAbsolutePath().toString());
       waitForSecureNodes(
           https,
           "https",
