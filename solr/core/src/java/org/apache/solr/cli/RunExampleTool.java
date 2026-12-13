@@ -656,14 +656,18 @@ public class RunExampleTool extends ToolBase {
       throw new IllegalArgumentException(
           "The secure example requires its own embedded ZooKeeper in SolrCloud mode.");
     }
-    if (start.host() != null
-        || (start.jvmOpts() != null && !start.jvmOpts().isBlank())
-        || !start.extraArgs().isEmpty()
-        || params.scriptInputs() != null
-        || System.getenv("SOLR_DATA_HOME") != null) {
+    List<String> unsupported = new ArrayList<>();
+    if (start.host() != null) unsupported.add("--host");
+    if (start.jvmOpts() != null && !start.jvmOpts().isBlank()) unsupported.add("--jvm-opts");
+    if (!start.extraArgs().isEmpty()) unsupported.addAll(start.extraArgs());
+    if (params.scriptInputs() != null) unsupported.add("--script-inputs");
+    if (System.getenv("SOLR_DATA_HOME") != null) unsupported.add("SOLR_DATA_HOME");
+    if (!unsupported.isEmpty()) {
       throw new IllegalArgumentException(
-          "Unsupported argument provided.  'secure' example currently only supports: --solr-home,"
-              + " -p, --no-prompt, -m, or --force.");
+          "Unsupported argument provided: "
+              + String.join(", ", unsupported)
+              + ".  'secure' example currently only supports: --solr-home, -p, --no-prompt, -m,"
+              + " or --force.");
     }
     int port = params.basePort();
     String password = generateSecureExamplePassword();
@@ -681,6 +685,9 @@ public class RunExampleTool extends ToolBase {
     environment.put("SOLR_HOME", tls.toString());
     environment.remove("SOLR_ZK_CREDS_AND_ACLS");
     environment.remove("ZK_HOST");
+    // solr.cmd keeps the example name in EXAMPLE; a child solr.cmd that inherits it runs the
+    // example again instead of the requested command.
+    environment.remove("EXAMPLE");
     echo(
         "Generated password: "
             + password
