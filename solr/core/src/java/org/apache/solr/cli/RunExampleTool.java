@@ -657,7 +657,7 @@ public class RunExampleTool extends ToolBase {
           "The secure example requires its own embedded ZooKeeper in SolrCloud mode.");
     }
     if (start.host() != null
-        || start.jvmOpts() != null
+        || (start.jvmOpts() != null && !start.jvmOpts().isBlank())
         || !start.extraArgs().isEmpty()
         || params.scriptInputs() != null
         || System.getenv("SOLR_DATA_HOME") != null) {
