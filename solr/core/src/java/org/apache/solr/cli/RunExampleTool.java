@@ -1157,15 +1157,26 @@ public class RunExampleTool extends ToolBase {
 
   private void runSecureCommand(Map<String, String> environment, String... arguments)
       throws IOException {
-    var command = new org.apache.commons.exec.CommandLine(arguments[0]);
-    command.addArguments(Arrays.copyOfRange(arguments, 1, arguments.length), false);
     echo(
         "\n"
             + String.join(
                 " ", Arrays.stream(arguments).map(this::secureExampleDisplayArgument).toList()));
-    int result = executor.execute(command, environment);
-    if (result != 0)
-      throw new ExecuteException("Secure example command failed: " + arguments[0], result);
+    // Waits for the command itself only: on Windows, the Solr node that solr.cmd starts keeps
+    // inherited output pipes open, so waiting for them to close (as commons-exec does) never ends.
+    ProcessBuilder builder = new ProcessBuilder(arguments).inheritIO();
+    builder.environment().clear();
+    builder.environment().putAll(environment);
+    int result;
+    try {
+      result = builder.start().waitFor();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IOException(e);
+    }
+    if (result != 0) {
+      throw new IOException(
+          "Secure example command failed with exit code " + result + ": " + arguments[0]);
+    }
   }
 
   void runExample(RunExampleParams params) throws Exception {
