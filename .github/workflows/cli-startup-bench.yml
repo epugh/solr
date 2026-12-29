@@ -1,26 +1,49 @@
-# Throwaway: benchmark bin/solr CLI start-up options. Not for merging.
-name: CLI startup bench
+# Throwaway: does AppCDS + C1 for the bin/solr CLI JVM make the CATS suites faster on Windows?
+# Not for merging.
+name: CATS AppCDS A/B
 on:
   push:
     branches: [cli-startup-bench]
 jobs:
-  bench:
+  cats:
+    name: CATS cmd.exe (${{ matrix.variant }})
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            gradlew: .\gradlew.bat
-          - os: ubuntu-latest
-            gradlew: ./gradlew
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+        variant: [baseline, appcds]
+    runs-on: windows-latest
+    timeout-minutes: 70
+    defaults:
+      run:
+        shell: cmd
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - uses: ./.github/actions/prepare-for-build
-    - name: Build dev distribution
-      run: ${{ matrix.gradlew }} -p solr/packaging dev
-    - name: Benchmark
+    - name: Build distribution
+      run: .\gradlew.bat -p solr/packaging installFullDist
+    - name: Create the CLI class archive
+      if: ${{ matrix.variant == 'appcds' }}
       shell: pwsh
-      working-directory: solr/packaging/build/dev
-      run: ../../../../dev-tools/bench/cli-startup.ps1
+      run: |
+        $dist = Get-ChildItem solr/packaging/build -Directory -Filter 'solr-*' |
+          Where-Object { $_.Name -notmatch 'slim' -and (Test-Path "$($_.FullName)/bin/solr.cmd") } |
+          Select-Object -First 1
+        $jsa = Join-Path $env:RUNNER_TEMP 'solr-cli.jsa'
+        $env:SOLR_TOOL_OPTS = "-XX:ArchiveClassesAtExit=$jsa"
+        & "$($dist.FullName)\bin\solr.cmd" api --solr-url http://localhost:1/solr/admin/info/system
+        "archive: {0:N1} MB" -f ((Get-Item $jsa).Length / 1MB)
+        # -Xshare:on fails outright if the archive cannot be used, proving it matches.
+        $env:SOLR_TOOL_OPTS = "-XX:SharedArchiveFile=$jsa -Xshare:on"
+        & "$($dist.FullName)\bin\solr.cmd" version
+        if ($LASTEXITCODE -ne 0) { throw "archive not usable" }
+        "SOLR_TOOL_OPTS=-XX:SharedArchiveFile=$jsa -XX:TieredStopAtLevel=1 -Xlog:disable" >> $env:GITHUB_ENV
+    - name: Test bin/solr with CATS
+      run: .\gradlew.bat -p solr/packaging catsTests --continue
+    - name: Slowest tests
+      if: ${{ always() }}
+      shell: pwsh
+      run: |
+        Get-ChildItem solr/packaging/build/test-results/catsTests -Filter 'TEST-*.xml' |
+          ForEach-Object { ([xml](Get-Content $_.FullName)).testsuite } |
+          Sort-Object { [double]$_.time } -Descending |
+          ForEach-Object { "{0,8:N1}s  {1}  (tests={2} failures={3} errors={4} skipped={5})" -f [double]$_.time, $_.name, $_.tests, $_.failures, $_.errors, $_.skipped }
