@@ -1,0 +1,26 @@
+# Throwaway: benchmark bin/solr CLI start-up options. Not for merging.
+name: CLI startup bench
+on:
+  push:
+    branches: [cli-startup-bench]
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            gradlew: .\gradlew.bat
+          - os: ubuntu-latest
+            gradlew: ./gradlew
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: ./.github/actions/prepare-for-build
+    - name: Build dev distribution
+      run: ${{ matrix.gradlew }} -p solr/packaging dev
+    - name: Benchmark
+      shell: pwsh
+      working-directory: solr/packaging/build/dev
+      run: ../../../../dev-tools/bench/cli-startup.ps1
