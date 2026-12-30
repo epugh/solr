@@ -1118,6 +1118,7 @@ public class CoreContainer {
   }
 
   /** Migrates a legacy Basic security.json in SOLR_HOME. A failure leaves the file as it was. */
+  @SuppressWarnings("removal")
   private void migrateLocalSecurityConfig() {
     Path securityJson = getSolrHome().resolve("security.json");
     try {

@@ -76,7 +76,7 @@ import org.apache.zookeeper.data.Stat;
       "  # Disable authentication",
       "  bin/solr auth disable",
       "",
-      "  # Convert the current security configuration before downgrading",
+      "  # Convert the current security configuration before downgrading (deprecated)",
       "  bin/solr auth rollback --zk-host localhost:2181"
     })
 public class AuthTool extends ToolBase {
@@ -160,7 +160,9 @@ public class AuthTool extends ToolBase {
       index = "0",
       arity = "1",
       paramLabel = "enable|disable|rollback",
-      description = "Whether to enable, disable, or roll back authentication.")
+      description =
+          "Whether to enable, disable, or roll back authentication. rollback is deprecated and"
+              + " will be removed in Solr 12.")
   private String authCommand;
 
   @picocli.CommandLine.Option(
@@ -423,6 +425,7 @@ public class AuthTool extends ToolBase {
       runtime.exit(1);
       return;
     }
+    CLIO.err("bin/solr auth rollback is deprecated and will be removed in Solr 12.");
     try (SolrZkClient zkClient = zkClient(params.zkHost())) {
       echo(rollbackBasicAuth(zkClient));
     } catch (IllegalArgumentException | IllegalStateException e) {
@@ -432,6 +435,7 @@ public class AuthTool extends ToolBase {
   }
 
   /** Converts a single-Basic MultiAuth security.json back to legacy Basic before a downgrade. */
+  @SuppressWarnings("removal")
   static String rollbackBasicAuth(SolrZkClient zkClient)
       throws KeeperException, InterruptedException {
     var stat = new Stat();
@@ -509,6 +513,7 @@ public class AuthTool extends ToolBase {
   }
 
   /** Refuses to enable authentication while a rolling upgrade is still in progress. */
+  @SuppressWarnings("removal")
   private static void requireMultiAuthSupport(SolrZkClient zkClient)
       throws KeeperException, InterruptedException {
     var unsupported = BasicSecurityConfigMigration.nodesWithoutMultiAuthSupport(zkClient, Set.of());

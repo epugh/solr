@@ -25,6 +25,13 @@ This page highlights the most important changes including new features and chang
 Before starting an upgrade to this version of Solr, please be sure to review all information about changes from the version you are currently on up to this one, to include the minor version number changes as well.
 For example, if you are currently using Solr 10.1, you should review changes made in all subsequent 10.x releases in addition to the 11.0-specific changes on this page.
 
+=== Upgrade from Solr 10.2 or later
+
+Solr 10.2 converts a legacy Basic authentication `security.json` (`BasicAuthPlugin` with `RuleBasedAuthorizationPlugin`) to MultiAuth format version 2 automatically; see xref:deployment-guide:authentication-and-authorization-plugins.adoc#migrating-an-existing-basic-configuration[Migrating an Existing Basic Configuration].
+Solr 11 still performs that conversion, but it is deprecated, as is `bin/solr auth rollback`.
+Solr 12 will remove both and will not load the legacy layout.
+Upgrade to Solr 10.2 or later before upgrading to 11, so your security configuration is converted before you reach a version that will stop converting it.
+
 == API Changes
 
 === V2 alias and collection snapshot responses

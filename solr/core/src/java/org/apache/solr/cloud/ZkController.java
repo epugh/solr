@@ -1344,6 +1344,7 @@ public class ZkController implements Closeable {
    * Migrates a legacy Basic security.json once every live node supports MultiAuth format version 2,
    * which the last node of a rolling upgrade finds. Best effort: a failure must not stop the node.
    */
+  @SuppressWarnings("removal")
   private void migrateSecurityConfig() throws InterruptedException {
     try {
       BasicSecurityConfigMigration.migrateIfClusterReady(zkClient);

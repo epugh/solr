@@ -84,7 +84,7 @@ Enables or disables authentication, or converts a SolrCloud Basic configuration 
 == Arguments
 
 _enable|disable|rollback_::
-  Whether to enable, disable, or roll back authentication.
+  Whether to enable, disable, or roll back authentication. rollback is deprecated and will be removed in Solr 12.
 
 // end::picocli-generated-man-section-arguments[]
 
@@ -113,7 +113,7 @@ _enable|disable|rollback_::
   bin/solr auth disable
 
 [%hardbreaks]
-  # Convert the current security configuration before downgrading
+  # Convert the current security configuration before downgrading (deprecated)
   bin/solr auth rollback --zk-host localhost:2181
 
 // end::picocli-generated-man-section-footer[]

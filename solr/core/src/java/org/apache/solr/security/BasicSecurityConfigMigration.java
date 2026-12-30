@@ -50,7 +50,12 @@ import org.slf4j.LoggerFactory;
  * node supports the new format ({@link #migrateIfClusterReady(SolrZkClient)}), otherwise for the
  * file in {@code SOLR_HOME} ({@link #migrateFile(Path)}). The reverse, for a SolrCloud downgrade,
  * is {@code bin/solr auth rollback}.
+ *
+ * @deprecated Solr 10.2 introduced this migration, and every upgrade to 11 passes through 10.2 or
+ *     later, or through 11 itself. Solr 12 will remove it, along with support for the legacy
+ *     layout.
  */
+@Deprecated(since = "11.0", forRemoval = true)
 public final class BasicSecurityConfigMigration {
 
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());

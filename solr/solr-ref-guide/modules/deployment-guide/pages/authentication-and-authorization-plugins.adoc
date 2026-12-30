@@ -120,6 +120,8 @@ The ZooKeeper revision appears as `v` in a section's metadata, for example `{"v"
 
 === Migrating an Existing Basic Configuration
 
+NOTE: The automatic migration described here, and `bin/solr auth rollback`, are deprecated in Solr 11 and will be removed in Solr 12, which will not load the legacy layout.
+
 In SolrCloud, Solr migrates an existing Basic configuration automatically at the end of a rolling upgrade.
 Keep the existing `security.json` in ZooKeeper while nodes are on different Solr versions.
 

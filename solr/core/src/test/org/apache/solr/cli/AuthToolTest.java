@@ -48,6 +48,7 @@ import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+@SuppressWarnings("removal")
 public class AuthToolTest extends SolrCloudTestCase {
   private static final String LEGACY_BASIC_POLICY =
       """

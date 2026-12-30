@@ -28,6 +28,7 @@ import org.apache.solr.common.util.Utils;
 import org.junit.Test;
 
 /** Converting a legacy Basic security.json file in SOLR_HOME to MultiAuth format version 2. */
+@SuppressWarnings("removal")
 public class BasicSecurityConfigMigrationTest extends SolrTestCase {
 
   private static final String LEGACY =
