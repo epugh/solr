@@ -16,8 +16,9 @@
  */
 package org.apache.solr.security;
 
+import static org.apache.solr.security.MultiAuthPlugin.acceptsLegacyBasicEdits;
 import static org.apache.solr.security.MultiAuthPlugin.applyEditCommandToSchemePlugin;
-import static org.apache.solr.security.MultiAuthPlugin.hasSingleBasicScheme;
+import static org.apache.solr.security.MultiAuthPlugin.requireCurrentSchemePlugins;
 import static org.apache.solr.security.MultiAuthPlugin.schemeEditData;
 
 import java.security.Principal;
@@ -43,6 +44,7 @@ import org.apache.solr.core.CoreContainer;
  */
 public class MultiAuthRuleBasedAuthorizationPlugin extends RuleBasedAuthorizationPluginBase {
   private final Map<String, RuleBasedAuthorizationPluginBase> pluginMap = new LinkedHashMap<>();
+  private final Map<String, String> schemePluginClasses = new LinkedHashMap<>();
   private final ResourceLoader loader;
 
   // Need the CC to get the resource loader for loading the sub-plugins
@@ -98,6 +100,7 @@ public class MultiAuthRuleBasedAuthorizationPlugin extends RuleBasedAuthorizatio
         loader.newInstance(clazz, RuleBasedAuthorizationPluginBase.class);
     pluginForScheme.init(schemeConfig);
     pluginMap.put(scheme.toLowerCase(Locale.ROOT), pluginForScheme);
+    schemePluginClasses.put(scheme.toLowerCase(Locale.ROOT), clazz);
   }
 
   /** Returns the configured plugins keyed by lower-case scheme name, in configuration order. */
@@ -131,9 +134,9 @@ public class MultiAuthRuleBasedAuthorizationPlugin extends RuleBasedAuthorizatio
   @Override
   public Map<String, Object> edit(Map<String, Object> latestConf, List<CommandOperation> commands) {
     boolean madeChanges = false;
+    requireCurrentSchemePlugins(schemePluginClasses, latestConf);
     boolean legacyBasic =
-        pluginMap.get(MultiAuthPlugin.BASIC_SCHEME) instanceof RuleBasedAuthorizationPlugin
-            && hasSingleBasicScheme(latestConf);
+        acceptsLegacyBasicEdits(pluginMap, RuleBasedAuthorizationPlugin.class, latestConf);
     for (CommandOperation c : commands) {
 
       // just let the base class handle permission commands
